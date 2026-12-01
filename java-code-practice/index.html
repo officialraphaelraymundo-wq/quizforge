@@ -929,7 +929,7 @@ body{background-image:radial-gradient(900px 600px at 6% -10%,var(--lamp),transpa
 .qcard{position:relative}
 /* no quips: verdict banner shows only the result */
 .qverdict::after{content:none!important;display:none!important}
-.end-row{display:flex;justify-content:flex-end;margin:-10px 0 12px}
+.end-row{display:flex;justify-content:space-between;margin:-10px 0 12px}
 .opt-feedback::before{margin-right:.35em}
 
 /* phone: the question owns the top of the screen; progress and header sit below it */
@@ -959,7 +959,9 @@ body{background-image:radial-gradient(900px 600px at 6% -10%,var(--lamp),transpa
 /* question-type label stays a quiet typewriter line for every type */
 .qtype-tag.multi,.qtype-tag.fitb,.qtype-tag.scenario{background:none;color:var(--accent)}
 .masthead-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-/* End quiz: away from Check, quiet, still reachable */
+/* Quit quiz: away from Check, quiet, still reachable */
+.progress-tools{display:flex;align-items:center;gap:10px}
+.submit-early{padding:6px 12px;font-size:0.8125rem;min-height:2.25rem}
 .nav-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .btn.quiet{background:none;border:none;color:var(--ink-mute);font-size:0.875rem;padding:8px 10px;text-decoration:underline;text-underline-offset:3px}
 .btn.quiet:hover,.btn.quiet:focus-visible{background:none;border:none;color:var(--wrong)}
@@ -990,7 +992,9 @@ body{background-image:radial-gradient(900px 600px at 6% -10%,var(--lamp),transpa
   .nav-right .btn{min-width:0}
   .masthead{flex-wrap:wrap}
   .nav-row{grid-template-rows:auto}
-  #abandonBtn{padding:4px;font-size:0.8125rem}
+  .end-row{margin-bottom:1rem}
+  #abandonBtn{min-height:2.75rem;padding:10px 8px;font-size:0.8125rem}
+  #flagBtn{min-height:2.75rem}
   /* the question itself gets the first screen */
   /* compact card: full width for text, ribbon shortened so it doesn't need its own column */
   .qcard{padding:14px 14px 36px}
@@ -1184,7 +1188,7 @@ body{background-image:radial-gradient(900px 600px at 6% -10%,var(--lamp),transpa
   <section id="view-quiz" class="hidden">
     <div class="progress-info">
       <div class="qcount">Question <strong><span id="qNow">1</span></strong> / <span id="qTotal">20</span></div>
-      <div id="progressRight"><span id="checkedCount">0</span> checked</div>
+      <div class="progress-tools"><button class="btn ghost submit-early hidden" id="submitBtn">Submit</button><div id="progressRight"><span id="checkedCount">0</span> checked</div></div>
     </div>
     <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
 
@@ -1196,7 +1200,7 @@ body{background-image:radial-gradient(900px 600px at 6% -10%,var(--lamp),transpa
 
     <div id="quizContent"></div>
 
-    <div class="end-row"><button class="btn quiet" id="flagBtn">Flag question</button><button class="btn quiet" id="abandonBtn">End quiz</button></div>
+    <div class="end-row"><button class="btn quiet" id="abandonBtn">Quit quiz</button><button class="btn quiet" id="flagBtn">Flag question</button></div>
 
     <div class="nav-row">
       <div class="nav-left"><button class="btn ghost" id="prevBtn">← Previous</button></div>
@@ -2589,13 +2593,17 @@ function renderQuiz() {
   const isLast = state.current === state.questions.length - 1;
 
   if (timedActive) {
-    // Active timed session: no Check, free navigation, Finish always available.
+    // Active timed session: no Check, free navigation, early Submit beside timer, Finish on last question.
     $('checkBtn').classList.add('hidden');
-    $('nextBtn').classList.remove('hidden');
-    $('nextBtn').disabled = isLast;
-    $('finishBtn').classList.remove('hidden');
+    $('nextBtn').classList.toggle('hidden', isLast);
+    $('nextBtn').disabled = false;
+    $('finishBtn').classList.toggle('hidden', !isLast);
+    $('finishBtn').textContent = 'Submit →';
+    $('submitBtn').classList.toggle('hidden', isLast);
   } else {
     // Practice mode (or post-finish review): original flow.
+    $('submitBtn').classList.add('hidden');
+    $('finishBtn').textContent = 'See score →';
     if (!isChecked) {
       $('checkBtn').classList.remove('hidden');
       $('checkBtn').disabled = selectedIdxs.length === 0;
@@ -2630,7 +2638,7 @@ $('checkBtn').addEventListener('click', () => {
   state.checked[state.current] = true;
   renderQuiz();
 });
-$('finishBtn').addEventListener('click', () => {
+function finishQuiz() {
   if (state.timerEnabled && !state.timeUp) {
     state.timeUsedMs = (state.timerMinutes * 60 * 1000) - Math.max(0, state.timerEndAt - Date.now());
     stopTimer();
@@ -2638,7 +2646,19 @@ $('finishBtn').addEventListener('click', () => {
   // Mark all as checked so review (after results) shows per-question feedback.
   state.checked = state.checked.map(() => true);
   showResults();
-});
+}
+function requestSubmit() {
+  if (state.timerEnabled && !state.timeUp && !state.checked.every(c => c)) {
+    const unanswered = state.answers.filter(a => a.length === 0).length;
+    let msg = 'Submit now and see your score?';
+    if (unanswered) msg += `\n${unanswered} unanswered (counted as skipped).`;
+    msg += `\n${formatTime(state.timerEndAt - Date.now())} left.`;
+    if (!confirm(msg)) return;
+  }
+  finishQuiz();
+}
+$('finishBtn').addEventListener('click', requestSubmit);
+$('submitBtn').addEventListener('click', requestSubmit);
 $('abandonBtn').addEventListener('click', () => {
   if (confirm('End this quiz and go back to setup? Your answers will be lost.')) {
     stopTimer();
