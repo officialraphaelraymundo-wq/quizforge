@@ -8,9 +8,6 @@
 <meta property="og:description" content="Practice questions across the IT2601 lesson handouts — MCQ, multi-select, scenario, and fill-in-the-blank items with instant feedback on every check." />
 <meta property="og:type" content="website" />
 <meta name="twitter:card" content="summary" />
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@400;600&family=Courier+Prime:wght@400;700&family=Caveat:wght@500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 
 :root{--bg:#0F0E13;--bg-2:#1C1A22;--bg-deep:#25222E;--bg-raise:#2E2A3A;--ink:#F4F1EA;--ink-soft:#B9B6C0;--ink-mute:#8B8895;--rule:#2A2733;--rule-strong:#3F3A4D;--accent:#C9A96E;--accent-deep:#6B5530;--accent-soft:#2A2115;--correct:#7FC49A;--correct-bg:#14261D;--correct-edge:#2C4A3A;--wrong:#E0707F;--wrong-bg:#2B151B;--wrong-edge:#4A2530;--gold:#A98BE0;--gold-bg:#211A33;--gold-edge:#3F3163;--purple:#5B3F8C;--purple-lt:#8A6BC4;--shadow:0 1px 0 rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);--display:"Cormorant Garamond",Garamond,"Palatino Linotype",Georgia,serif;--body:"Source Sans 3","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono","SF Mono",Menlo,monospace;--tok-type:#A98BE0;}
@@ -1015,6 +1012,8 @@ body{background-image:radial-gradient(900px 600px at 6% -10%,var(--lamp),transpa
   .opt-feedback{margin-left:30px}
 }
 </style>
+<!--qf-offline-->
+<link href="../fonts/fonts.css" rel="stylesheet">
 </head>
 <body>
 <div class="shell">
@@ -2969,6 +2968,11 @@ try{var saved=localStorage.getItem('qf-theme');if(saved==='light'||saved==='dark
 function cur(){var t=root.dataset.theme;if(t)return t;return matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}
 function label(){var next=cur()==='light'?'dark':'light';b.textContent=next==='light'?'Light mode':'Dark mode';b.setAttribute('aria-label','Switch to '+next+' mode')}
 b.onclick=function(){var next=cur()==='light'?'dark':'light';root.dataset.theme=next;try{localStorage.setItem('qf-theme',next)}catch(e){}label()};label();})();
+</script>
+<script>
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  addEventListener('load',function(){navigator.serviceWorker.register('../sw.js').catch(function(){});});
+}
 </script>
 </body>
 </html>

@@ -14,9 +14,6 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <meta property="og:description" content="Practice reviewers for BSIT subjects — MCQ, multi-select, scenario, and fill-in-the-blank items with instant feedback.">
-<link rel="preconnect" href="https://fonts.googleapis.com/">
-<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@400;600&family=Courier+Prime:wght@400;700&family=Caveat:wght@500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
    QuizForge shared theme — "Reading Room" variant — load in BOTH hub and quiz templates
@@ -186,6 +183,12 @@ footer a:hover,footer a:focus-visible{color:var(--accent);border-color:var(--acc
 .theme-preview{white-space:nowrap}
 .masthead{flex-wrap:wrap}
 </style>
+<!--qf-offline-->
+<link href="./fonts/fonts.css" rel="stylesheet">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0F0E13">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 </head>
 <body>
 <div class="shell">
@@ -277,5 +280,10 @@ b.onclick=function(){var next=cur()==='light'?'dark':'light';root.dataset.theme=
 <!-- Visitor analytics -->
 <script data-goatcounter="https://officialraphaelraymundo.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
+<script>
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
+}
+</script>
 </body>
 </html>
